@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hindi</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: black;
+            color: white;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            padding: 15px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #00ffcc;
+        }
+
+        .timer {
+            text-align: center;
+            color: yellow;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .question {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .options div {
+            background: #2a2a2a;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .options div:hover {
+            background: #444;
+        }
+
+        .selected {
+            background: #007bff !important;
+        }
+
+        .correct {
+            background: green !important;
+        }
+
+        .wrong {
+            background: red !important;
+        }
+
+        .answer-text {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        #submitBtn {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            background: orange;
+            border: none;
+            border-radius: 10px;
+        }
+
+        .result {
+            text-align: center;
+            font-size: 22px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Hindi Quiz</h1>
+        <div class="timer" id="timer">Time: 30:00</div>
+
+        <div id="quiz"></div>
+
+        <button id="submitBtn">Result देखें</button>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+
+        const questions = [
+            { q: "1. ‘अलंकार’ शब्द का सही अर्थ क्या है?", options: ["विकार", "भूषण", "दोष", "भाव"], answer: 1 },
+            { q: "2. ‘जिसका कोई अंत न हो’ के लिए एक शब्द क्या है?", options: ["असीम", "अनंत", "अमर", "अनादि"], answer: 1 },
+            { q: "3. ‘राम पढ़ रहा है’ वाक्य किस काल में है?", options: ["भूतकाल", "भविष्य काल", "वर्तमान काल", "सामान्य काल"], answer: 2 },
+            { q: "4. ‘नीला आकाश’ में विशेषण कौन है?", options: ["आकाश", "दोनों", "नीला", "कोई नहीं"], answer: 2 },
+            { q: "5. ‘वह पुस्तक पढ़ता है’ में क्रिया कौन सी है?", options: ["पुस्तक", "है", "वह", "पढ़ता"], answer: 3 },
+
+            { q: "6. ‘उपसर्ग’ का उदाहरण कौन सा है?", options: ["घर + द्वार", "अधि + कार", "राम + श्याम", "पढ़ + लिख"], answer: 1 },
+            { q: "7. ‘संधि’ किसे कहते हैं?", options: ["शब्द अर्थ", "ध्वनि", "दो वर्णों का मेल", "वाक्य"], answer: 2 },
+            { q: "8. ‘बहुवचन’ का सही उदाहरण कौन सा है?", options: ["लड़कियाँ", "लड़के", "लड़का", "लड़क"], answer: 1 },
+            { q: "9. ‘कर्तृवाच्य’ में क्या प्रधान होता है?", options: ["कर्ता", "कर्म", "विशेषण", "क्रिया"], answer: 0 },
+            { q: "10. ‘संयुक्त वाक्य’ क्या होता है?", options: ["क्रिया", "दो सरल वाक्यों का मेल", "शब्द", "संज्ञा"], answer: 1 },
+
+            { q: "11. ‘राम और श्याम स्कूल गए’ में कौन सा वाक्य है?", options: ["सरल", "संयुक्त", "मिश्र", "आदेश"], answer: 1 },
+            { q: "12. ‘नदी बह रही है’ में कौन सा काल है?", options: ["भूतकाल", "भविष्य", "अपूर्ण", "वर्तमान"], answer: 3 },
+            { q: "13. ‘सुंदर’ शब्द किस प्रकार का है?", options: ["विशेषण", "संज्ञा", "क्रिया", "सर्वनाम"], answer: 0 },
+            { q: "14. ‘मैं पुस्तक पढ़ता हूँ’ में सर्वनाम कौन है?", options: ["पुस्तक", "मैं", "पढ़ता", "हूँ"], answer: 1 },
+            { q: "15. ‘गंगा एक पवित्र नदी है’ में संज्ञा कितनी हैं?", options: ["2", "3", "1", "4"], answer: 0 },
+
+            { q: "16. ‘अनुकरण’ का सही अर्थ क्या है?", options: ["लिखना", "नकल करना", "पढ़ना", "बोलना"], answer: 1 },
+            { q: "17. ‘विलोम शब्द’ का उदाहरण कौन सा है?", options: ["राम-श्याम", "दिन-रात", "घर-द्वार", "लड़का-लड़की"], answer: 1 },
+            { q: "18. ‘पर्यायवाची’ शब्द का उदाहरण कौन सा है?", options: ["जल-नीर", "दिन-रात", "लंबा-छोटा", "अंधेरा-प्रकाश"], answer: 0 },
+            { q: "19. ‘मुहावरा’ का सही उदाहरण कौन सा है?", options: ["घर जाना", "पढ़ना", "नाक कटना", "लिखना"], answer: 2 },
+            { q: "20. ‘लोकोक्ति’ क्या होती है?", options: ["कविता", "अनुभव आधारित वाक्य", "ध्वनि", "शब्द"], answer: 1 },
+
+            { q: "21. ‘सर्वनाम’ का उदाहरण कौन सा है?", options: ["राम", "मैं", "घर", "पुस्तक"], answer: 1 },
+            { q: "22. ‘क्रिया’ का उदाहरण कौन सा है?", options: ["सुंदर", "खाना", "घर", "लड़का"], answer: 1 },
+            { q: "23. ‘विशेषण’ क्या दर्शाता है?", options: ["क्रिया", "स्थान", "गुण", "समय"], answer: 2 },
+            { q: "24. ‘संज्ञा’ क्या होती है?", options: ["क्रिया", "नाम", "गुण", "वाक्य"], answer: 1 },
+            { q: "25. ‘शुद्ध वाक्य’ कौन सा है?", options: ["स्कूल मैं जाता", "मैं स्कूल जाता हूँ", "जाता स्कूल मैं", "स्कूल जाता मैं"], answer: 1 },
+
+            { q: "26. ‘काल’ कितने प्रकार के होते हैं?", options: ["2", "3", "4", "5"], answer: 1 },
+            { q: "27. ‘लिंग’ के कितने प्रकार हैं?", options: ["4", "3", "2", "5"], answer: 2 },
+            { q: "28. ‘वचन’ के कितने प्रकार हैं?", options: ["3", "2", "4", "5"], answer: 1 },
+            { q: "29. ‘कारक’ कितने होते हैं?", options: ["8", "7", "6", "9"], answer: 0 },
+            { q: "30. ‘समास’ क्या है?", options: ["क्रिया", "शब्द मेल", "ध्वनि", "वाक्य"], answer: 1 },
+
+            { q: "31. ‘तत्पुरुष समास’ का उदाहरण कौन सा है?", options: ["महापुरुष", "राजपुत्र", "नीलकमल", "पंचवटी"], answer: 1 },
+            { q: "32. ‘द्वंद्व समास’ का उदाहरण कौन सा है?", options: ["राम-लक्ष्मण", "राजपुत्र", "महानगर", "नीलकमल"], answer: 0 },
+            { q: "33. ‘बहुव्रीहि समास’ का उदाहरण कौन सा है?", options: ["दशानन", "राम", "राजपुत्र", "नीलकमल"], answer: 0 },
+            { q: "34. ‘अव्यय’ क्या होता है?", options: ["क्रिया", "न बदलने वाला शब्द", "संज्ञा", "विशेषण"], answer: 1 },
+            { q: "35. ‘धातु’ क्या होती है?", options: ["मूल शब्द", "वाक्य", "ध्वनि", "लिंग"], answer: 0 },
+
+            { q: "36. ‘भाषा’ का मुख्य उद्देश्य क्या है?", options: ["लिखना", "अभिव्यक्ति", "पढ़ना", "गाना"], answer: 1 },
+            { q: "37. ‘हिंदी भाषा’ किस लिपि में लिखी जाती है?", options: ["रोमन", "देवनागरी", "अरबी", "फारसी"], answer: 1 },
+            { q: "38. ‘शुद्ध वर्तनी’ कौन सी है?", options: ["विद्यालय", "विध्यालय", "विद्यालय", "विद्यालया"], answer: 0 },
+            { q: "39. ‘परिभाषा’ क्या होती है?", options: ["वाक्य", "अर्थ स्पष्ट करना", "कहानी", "कविता"], answer: 1 },
+            { q: "40. ‘अनुच्छेद’ क्या है?", options: ["शब्द", "वाक्य", "पैराग्राफ", "ध्वनि"], answer: 2 },
+
+            { q: "41. ‘रस’ कितने प्रकार के होते हैं?", options: ["9", "8", "7", "6"], answer: 0 },
+            { q: "42. ‘श्रृंगार रस’ का भाव क्या है?", options: ["प्रेम", "क्रोध", "भय", "शोक"], answer: 0 },
+            { q: "43. ‘वीर रस’ का भाव क्या है?", options: ["साहस", "प्रेम", "दुख", "क्रोध"], answer: 0 },
+            { q: "44. ‘हास्य रस’ क्या दर्शाता है?", options: ["रोना", "हँसी", "डर", "क्रोध"], answer: 1 },
+            { q: "45. ‘करुण रस’ का भाव क्या है?", options: ["दुःख", "साहस", "प्रेम", "हँसी"], answer: 0 },
+
+            { q: "46. ‘छंद’ क्या होता है?", options: ["कविता की लय", "वाक्य", "शब्द", "ध्वनि"], answer: 0 },
+            { q: "47. ‘दोहे’ किस प्रकार की कविता है?", options: ["गद्य", "छंदबद्ध", "निबंध", "कहानी"], answer: 1 },
+            { q: "48. ‘काव्य’ क्या होता है?", options: ["कविता", "कहानी", "वाक्य", "शब्द"], answer: 0 },
+            { q: "49. ‘गद्य’ क्या होता है?", options: ["छंद", "सीधा लेखन", "कविता", "गीत"], answer: 1 },
+            { q: "50. ‘साहित्य’ का अर्थ क्या है?", options: ["लिखित कला", "बोलना", "पढ़ना", "गाना"], answer: 0 }
+        ];
+
+        let userAnswers = new Array(questions.length).fill(null);
+        const quiz = document.getElementById("quiz");
+
+        questions.forEach((item, index) => {
+            let div = document.createElement("div");
+            div.classList.add("question");
+
+            let q = document.createElement("p");
+            q.innerText = item.q;
+            div.appendChild(q);
+
+            let optDiv = document.createElement("div");
+            optDiv.classList.add("options");
+
+            let answerText = document.createElement("div");
+            answerText.classList.add("answer-text");
+
+            item.options.forEach((opt, i) => {
+                let option = document.createElement("div");
+                option.innerText = opt;
+
+                option.onclick = () => {
+                    userAnswers[index] = i;
+                    [...optDiv.children].forEach(el => el.classList.remove("selected"));
+                    option.classList.add("selected");
+                };
+
+                optDiv.appendChild(option);
+            });
+
+            div.appendChild(optDiv);
+            div.appendChild(answerText);
+            quiz.appendChild(div);
+        });
+
+        document.getElementById("submitBtn").onclick = () => {
+            let score = 0;
+
+            document.querySelectorAll(".question").forEach((qDiv, index) => {
+                const options = qDiv.querySelectorAll(".options div");
+                const answerText = qDiv.querySelector(".answer-text");
+
+                options.forEach((opt, i) => {
+                    if (i === questions[index].answer) opt.classList.add("correct");
+                    if (userAnswers[index] === i && i !== questions[index].answer) opt.classList.add("wrong");
+                });
+
+                if (userAnswers[index] === questions[index].answer) score++;
+            });
+
+            document.getElementById("result").innerText =
+                "आपका स्कोर: " + score + " / " + questions.length;
+        };
+
+        let time = 1800;
+        setInterval(() => {
+            let m = Math.floor(time / 60);
+            let s = time % 60;
+
+            document.getElementById("timer").innerText =
+                "Time: " + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+
+            if (time > 0) time--;
+        }, 1000);
+
+        document.getElementById("submitBtn").onclick = () => {
+            let score = 0;
+            let notAttempted = 0;
+
+            document.querySelectorAll(".question").forEach((qDiv, index) => {
+                const options = qDiv.querySelectorAll(".options div");
+                const answerText = qDiv.querySelector(".answer-text");
+
+                options.forEach((opt, i) => {
+                    if (i === questions[index].answer) opt.classList.add("correct");
+
+                    if (userAnswers[index] === i && i !== questions[index].answer) {
+                        opt.classList.add("wrong");
+                    }
+                });
+
+                let selected, correct;
+
+                if (userAnswers[index] === null) {
+                    selected = "❌ Not Attempted";
+                    notAttempted++;
+                } else {
+                    selected = questions[index].options[userAnswers[index]];
+                }
+
+                correct = questions[index].options[questions[index].answer];
+
+                answerText.innerHTML =
+                    "👉 आपका उत्तर: " + selected + "<br>✅ सही उत्तर: " + correct;
+
+                if (userAnswers[index] === questions[index].answer) {
+                    score++;
+                }
+            });
+
+            document.getElementById("result").innerHTML =
+                "🎯 आपका स्कोर: " + score + " / " + questions.length +
+                "<br>❌ Not Attempted: " + notAttempted;
+        };
+
+    </script>
+
+</body>
+
+</html>
